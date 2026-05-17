@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vioxis — Audience Dashboard</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f5f5f3;
+    --surface:  #ffffff;
+    --border:   #e8e8e5;
+    --border-2: #d0d0cc;
+
+    --text-1:   #111110;
+    --text-2:   #555552;
+    --text-3:   #999994;
+
+    --blue:     #2563eb;
+    --blue-bg:  #eff6ff;
+    --blue-t:   #1d4ed8;
+
+    --purple:   #6d28d9;
+    --purple-bg:#f5f3ff;
+    --purple-t: #5b21b6;
+
+    --green:    #059669;
+    --green-bg: #ecfdf5;
+    --green-t:  #047857;
+
+    --amber:    #d97706;
+    --amber-bg: #fffbeb;
+    --amber-t:  #b45309;
+
+    --red:      #dc2626;
+    --red-bg:   #fef2f2;
+    --red-t:    #b91c1c;
+
+    --gray-bg:  #f3f3f0;
+    --gray-t:   #555552;
+
+    --accent:   #2563eb;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow:   0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-1);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── Layout ── */
+  .app-shell {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 16px;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--text-1);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+  .header-sub   { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .header-badge {
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px;
+    background: var(--green-bg);
+    color: var(--green-t);
+    border-radius: 20px;
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  /* ── Main Tabs ── */
+  .tabs-nav {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: var(--shadow);
+  }
+  .tabs-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1;
+    min-width: max-content;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--gray-bg); color: var(--text-1); }
+  .tab-btn.active {
+    background: var(--text-1);
+    color: #fff;
+  }
+
+  /* ── Panels ── */
+  .panel { display: none; animation: fadeIn .18s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Sub-tabs (persona / pain / desire) ── */
+  .subtabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .subtab {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .subtab:hover { border-color: var(--border-2); color: var(--text-1); }
+  .subtab.active {
+    background: var(--text-1);
+    color: #fff;
+    border-color: var(--text-1);
+  }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; animation: fadeIn .18s ease; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── Section label ── */
+  .label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 12px;
+  }
+
+  /* ── Grid ── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 640px) {
+    .g2, .g3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── Metric tile ── */
+  .metric-tile {
+    background: var(--gray-bg);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .metric-tile .mt-label { font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+  .metric-tile .mt-value { font-size: 15px; font-weight: 700; color: var(--text-1); }
+  .metric-tile .mt-sub   { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+  /* ── Bar rows ── */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .bar-label { min-width: 175px; color: var(--text-2); }
+  .bar-track  { flex: 1; height: 6px; background: var(--gray-bg); border-radius: 4px; overflow: hidden; }
+  .bar-fill   { height: 100%; border-radius: 4px; transition: width .4s ease; }
+  .bar-val    { min-width: 36px; text-align: right; font-weight: 600; font-size: 12px; color: var(--text-1); }
+
+  /* ── Data rows ── */
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .data-row:last-child { border-bottom: none; }
+  .data-row .dr-label { color: var(--text-2); }
+  .data-row .dr-value { font-weight: 600; color: var(--text-1); }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .b-blue   { background: var(--blue-bg);   color: var(--blue-t); }
+  .b-purple { background: var(--purple-bg); color: var(--purple-t); }
+  .b-green  { background: var(--green-bg);  color: var(--green-t); }
+  .b-amber  { background: var(--amber-bg);  color: var(--amber-t); }
+  .b-red    { background: var(--red-bg);    color: var(--red-t); }
+  .b-gray   { background: var(--gray-bg);   color: var(--gray-t); }
+
+  /* ── Info box ── */
+  .info-box {
+    border-left: 3px solid var(--blue);
+    background: var(--blue-bg);
+    padding: 11px 14px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 12.5px;
+    color: var(--text-1);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ── Persona header ── */
+  .persona-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    flex-shrink: 0;
+  }
+  .av-blue   { background: var(--blue-bg);   color: var(--blue-t); }
+  .av-purple { background: var(--purple-bg); color: var(--purple-t); }
+  .av-green  { background: var(--green-bg);  color: var(--green-t); }
+  .av-amber  { background: var(--amber-bg);  color: var(--amber-t); }
+  .persona-name { font-size: 15px; font-weight: 700; }
+  .persona-sub  { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .persona-badge { margin-left: auto; }
+
+  /* ── Instinct tags ── */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--gray-bg);
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .tag.on { background: var(--purple-bg); color: var(--purple-t); }
+
+  /* ── Copy quote ── */
+  .copy-block {
+    background: var(--gray-bg);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    margin-bottom: 8px;
+  }
+  .copy-label { font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px; }
+  .copy-text  { font-size: 12.5px; color: var(--text-1); line-height: 1.55; font-style: italic; }
+
+  /* ── Pain blocks ── */
+  .pain-item { padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .pain-item:last-child { border-bottom: none; }
+  .pain-head  { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .pain-title { font-size: 13px; font-weight: 600; color: var(--text-1); }
+  .pain-body  { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+
+  /* ── Trigger rows ── */
+  .trigger-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .trigger-row:last-child { border-bottom: none; }
+  .trigger-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; color: var(--text-3); }
+  .trigger-title { font-size: 13px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+  .trigger-desc  { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+  /* ── Desire layers ── */
+  .desire-layer {
+    border-radius: var(--radius-md);
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-left: 3px solid transparent;
+  }
+  .dl-surf  { background: var(--blue-bg);   border-color: var(--blue); }
+  .dl-core  { background: var(--purple-bg); border-color: var(--purple); }
+  .dl-fear  { background: var(--red-bg);    border-color: var(--red); }
+  .dl-res   { background: var(--green-bg);  border-color: var(--green); }
+  .dl-label { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 4px; }
+  .dl-surf .dl-label  { color: var(--blue-t); }
+  .dl-core .dl-label  { color: var(--purple-t); }
+  .dl-fear .dl-label  { color: var(--red-t); }
+  .dl-res  .dl-label  { color: var(--green-t); }
+  .dl-text { font-size: 12.5px; color: var(--text-1); line-height: 1.6; }
+
+  /* ── Targeting rows ── */
+  .target-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .target-row:last-child { border-bottom: none; }
+  .target-icon { font-size: 16px; flex-shrink: 0; color: var(--text-3); margin-top: 1px; }
+  .target-title { font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+  .target-desc  { font-size: 12px; color: var(--text-2); }
+  .target-badge { margin-left: auto; flex-shrink: 0; }
+
+  /* ── Funnel ── */
+  .funnel-step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .funnel-step::before {
+    content: '';
+    position: absolute;
+    left: 18px; top: 38px;
+    width: 2px;
+    height: calc(100% + 4px);
+    background: var(--border);
+  }
+  .funnel-step:last-child::before { display: none; }
+  .funnel-dot-wrap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+  .funnel-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+  .funnel-body { flex: 1; padding-top: 6px; }
+  .funnel-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .funnel-desc  { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+
+  /* ── Schwartz table ── */
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .matrix-table th {
+    text-align: left;
+    padding: 9px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .matrix-table th:not(:first-child) { text-align: center; }
+  .matrix-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+  }
+  .matrix-table td:not(:first-child) { text-align: center; }
+  .matrix-table tr:last-child td { border-bottom: none; }
+
+  /* ── Exclude list ── */
+  .exclude-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .exclude-row:last-child { border-bottom: none; }
+  .exclude-icon { color: var(--red); font-size: 15px; flex-shrink: 0; }
+
+  /* ── Scrollable overflow ── */
+  .scroll-x { overflow-x: auto; }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-mark">Vx</div>
+      <div>
+        <div class="header-title">Vioxis</div>
+        <div class="header-sub">Audience research dashboard</div>
+      </div>
+    </div>
+    <div class="header-badge">Bangladesh market · 2025</div>
+  </div>
+
+  <!-- Main tabs -->
+  <nav class="tabs-nav" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">Market overview</button>
+    <button class="tab-btn" onclick="switchTab('personas',this)">Buyer personas</button>
+    <button class="tab-btn" onclick="switchTab('pain',this)">Pain points</button>
+    <button class="tab-btn" onclick="switchTab('desire',this)">Desire map</button>
+    <button class="tab-btn" onclick="switchTab('targeting',this)">Ad targeting</button>
+    <button class="tab-btn" onclick="switchTab('journey',this)">Purchase journey</button>
+  </nav>
+
+  <!-- ═══════════════ MARKET OVERVIEW ═══════════════ -->
+  <div id="panel-overview" class="panel active">
+    <div class="g3">
+      <div class="metric-tile">
+        <div class="mt-label">Primary market</div>
+        <div class="mt-value">Urban BD men</div>
+        <div class="mt-sub">25–40, disposable income</div>
+      </div>
+      <div class="metric-tile">
+        <div class="mt-label">Secondary market</div>
+        <div class="mt-value">Gift buyers</div>
+        <div class="mt-sub">Women buying for men</div>
+      </div>
+      <div class="metric-tile">
+        <div class="mt-label">Tertiary market</div>
+        <div class="mt-value">Corporates</div>
+        <div class="mt-sub">Bulk gifting B2B</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Audience size estimate — Bangladesh</div>
+      <div class="bar-row"><span class="bar-label">Urban men 22–40, smartphone users</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2563eb"></div></div><span class="bar-val">~14M</span></div>
+      <div class="bar-row"><span class="bar-label">Online shoppers (leather/fashion)</span><div class="bar-track"><div class="bar-fill" style="width:30%;background:#6d28d9"></div></div><span class="bar-val">~4.2M</span></div>
+      <div class="bar-row"><span class="bar-label">Premium buyer intent (≥800tk wallet)</span><div class="bar-track"><div class="bar-fill" style="width:8%;background:#059669"></div></div><span class="bar-val">~1.1M</span></div>
+      <div class="bar-row"><span class="bar-label">Gift purchasers for men</span><div class="bar-track"><div class="bar-fill" style="width:20%;background:#d97706"></div></div><span class="bar-val">~2.8M</span></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="label">Primary cities</div>
+        <div class="data-row"><span class="dr-label">Dhaka (Gulshan, Banani, Dhanmondi, Uttara)</span><span class="badge b-blue">Tier 1</span></div>
+        <div class="data-row"><span class="dr-label">Chittagong</span><span class="badge b-blue">Tier 1</span></div>
+        <div class="data-row"><span class="dr-label">Sylhet, Rajshahi, Khulna</span><span class="badge b-gray">Tier 2</span></div>
+        <div class="data-row"><span class="dr-label">Diaspora — UK, USA, Middle East</span><span class="badge b-purple">Gift buyers</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Buying occasion split</div>
+        <div class="bar-row"><span class="bar-label">Eid gifting</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:#dc2626"></div></div><span class="bar-val">35%</span></div>
+        <div class="bar-row"><span class="bar-label">Self-purchase upgrade</span><div class="bar-track"><div class="bar-fill" style="width:28%;background:#6d28d9"></div></div><span class="bar-val">28%</span></div>
+        <div class="bar-row"><span class="bar-label">Birthday / anniversary</span><div class="bar-track"><div class="bar-fill" style="width:18%;background:#2563eb"></div></div><span class="bar-val">18%</span></div>
+        <div class="bar-row"><span class="bar-label">Corporate gifting</span><div class="bar-track"><div class="bar-fill" style="width:12%;background:#059669"></div></div><span class="bar-val">12%</span></div>
+        <div class="bar-row"><span class="bar-label">Milestone (new job / graduation)</span><div class="bar-track"><div class="bar-fill" style="width:7%;background:#d97706"></div></div><span class="bar-val">7%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Market sophistication — BD leather wallet space</div>
+      <div class="bar-row"><span class="bar-label">Level 1 — Virgin (past)</span><div class="bar-track"><div class="bar-fill" style="width:5%;background:#aaa"></div></div><span class="bar-val badge b-gray">Done</span></div>
+      <div class="bar-row"><span class="bar-label">Level 2 — Amplification (where market is)</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:#dc2626"></div></div><span class="bar-val badge b-red">Now</span></div>
+      <div class="bar-row"><span class="bar-label">Level 3 — Mechanism (where Vioxis must go)</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:#6d28d9"></div></div><span class="bar-val badge b-purple">Target</span></div>
+      <div class="info-box">Every competitor claims "premium leather." Vioxis must own a specific mechanism: <strong>"Full-grain Bangladeshi cowhide — the same leather exported to Europe, crafted for the Bangladeshi professional."</strong> No competitor can copy an origin story.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PERSONAS ═══════════════ -->
+  <div id="panel-personas" class="panel">
+    <div class="subtabs">
+      <button class="subtab active" onclick="switchSub('pp','p1',this)">The Exec</button>
+      <button class="subtab" onclick="switchSub('pp','p2',this)">The Graduate</button>
+      <button class="subtab" onclick="switchSub('pp','p3',this)">Gift Buyer</button>
+      <button class="subtab" onclick="switchSub('pp','p4',this)">Corporate</button>
+    </div>
+
+    <!-- Exec -->
+    <div id="pp-p1" class="subpanel active">
+      <div class="card">
+        <div class="persona-header">
+          <div class="avatar av-blue">RH</div>
+          <div>
+            <div class="persona-name">Rafiq — The Exec</div>
+            <div class="persona-sub">32–42 · Senior manager / business owner · Dhaka</div>
+          </div>
+          <span class="badge b-blue persona-badge">Primary buyer</span>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="label">Profile</div>
+            <div class="data-row"><span class="dr-label">Income</span><span class="dr-value">1.2L–3L+/mo</span></div>
+            <div class="data-row"><span class="dr-label">Phone</span><span class="dr-value">iPhone / Samsung S</span></div>
+            <div class="data-row"><span class="dr-label">Platforms</span><span class="dr-value">Facebook, LinkedIn</span></div>
+            <div class="data-row"><span class="dr-label">Spends on</span><span class="dr-value">Watches, shoes, grooming</span></div>
+            <div class="data-row"><span class="dr-label">Awareness stage</span><span class="dr-value">Stage 3–4 (cold)</span></div>
+          </div>
+          <div>
+            <div class="label">Primary instincts</div>
+            <div class="tag-list">
+              <span class="tag on">Status / superiority</span>
+              <span class="tag on">Social approval</span>
+              <span class="tag on">Comfortable living</span>
+              <span class="tag">Safety from judgment</span>
+            </div>
+            <div style="margin-top:14px"><div class="label">Winning message</div>
+            <div class="info-box" style="margin-top:6px">"Built from the finest Bangladeshi leather. Carry it to every boardroom."</div></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="label">Interests</div>
+        <div class="tag-list">
+          <span class="tag">Business & entrepreneurship</span><span class="tag">Men's grooming</span><span class="tag">Luxury watches</span><span class="tag">Travel</span><span class="tag">Fitness / gym</span><span class="tag">Cricket & football</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graduate -->
+    <div id="pp-p2" class="subpanel">
+      <div class="card">
+        <div class="persona-header">
+          <div class="avatar av-purple">SM</div>
+          <div>
+            <div class="persona-name">Sabbir — The Ambitious Graduate</div>
+            <div class="persona-sub">22–28 · First job / junior executive · Dhaka, Chittagong</div>
+          </div>
+          <span class="badge b-purple persona-badge">High volume</span>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="label">Profile</div>
+            <div class="data-row"><span class="dr-label">Income</span><span class="dr-value">25k–60k/mo</span></div>
+            <div class="data-row"><span class="dr-label">Phone</span><span class="dr-value">Mid-range Android</span></div>
+            <div class="data-row"><span class="dr-label">Platforms</span><span class="dr-value">Facebook, YouTube, TikTok</span></div>
+            <div class="data-row"><span class="dr-label">Shops via</span><span class="dr-value">Facebook, COD</span></div>
+            <div class="data-row"><span class="dr-label">Awareness stage</span><span class="dr-value">Stage 3–4</span></div>
+          </div>
+          <div>
+            <div class="label">Primary instincts</div>
+            <div class="tag-list">
+              <span class="tag on">Social approval</span>
+              <span class="tag on">Superiority / winning</span>
+              <span class="tag on">Sexual / romantic attraction</span>
+              <span class="tag">Profit / value</span>
+            </div>
+            <div style="margin-top:14px"><div class="label">Winning message</div>
+            <div class="info-box" style="margin-top:6px">"Your first premium wallet. Because how you show up matters from day one."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gift Buyer -->
+    <div id="pp-p3" class="subpanel">
+      <div class="card">
+        <div class="persona-header">
+          <div class="avatar av-green">NA</div>
+          <div>
+            <div class="persona-name">Nadia — The Gift Buyer</div>
+            <div class="persona-sub">22–38 · Wife / girlfriend / sister · Urban BD</div>
+          </div>
+          <span class="badge b-green persona-badge">Seasonal spike</span>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="label">Profile</div>
+            <div class="data-row"><span class="dr-label">Buys for</span><span class="dr-value">Husband / boyfriend / dad</span></div>
+            <div class="data-row"><span class="dr-label">Occasions</span><span class="dr-value">Eid, birthday, anniversary</span></div>
+            <div class="data-row"><span class="dr-label">Budget</span><span class="dr-value">800–3000 BDT</span></div>
+            <div class="data-row"><span class="dr-label">Decision speed</span><span class="dr-value">Fast if trust is established</span></div>
+            <div class="data-row"><span class="dr-label">Awareness stage</span><span class="dr-value">Stage 3 (solution aware)</span></div>
+          </div>
+          <div>
+            <div class="label">Primary instincts</div>
+            <div class="tag-list">
+              <span class="tag on">Care for loved ones</span>
+              <span class="tag on">Social approval</span>
+              <span class="tag on">Romantic bond</span>
+              <span class="tag">Safety / fear removal</span>
+            </div>
+            <div style="margin-top:14px"><div class="label">Winning message</div>
+            <div class="info-box" style="margin-top:6px">"Give him the gift he'd never buy himself — a wallet that tells him you pay attention."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Corporate -->
+    <div id="pp-p4" class="subpanel">
+      <div class="card">
+        <div class="persona-header">
+          <div class="avatar av-amber">TI</div>
+          <div>
+            <div class="persona-name">Tarek — Corporate Buyer</div>
+            <div class="persona-sub">30–50 · HR manager / admin head / CEO · Dhaka</div>
+          </div>
+          <span class="badge b-amber persona-badge">High AOV</span>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="label">Profile</div>
+            <div class="data-row"><span class="dr-label">Order size</span><span class="dr-value">20–500 units</span></div>
+            <div class="data-row"><span class="dr-label">Priority</span><span class="dr-value">Custom branding + invoice</span></div>
+            <div class="data-row"><span class="dr-label">Channel</span><span class="dr-value">WhatsApp, email, LinkedIn</span></div>
+            <div class="data-row"><span class="dr-label">Decision speed</span><span class="dr-value">Slower — needs quote</span></div>
+            <div class="data-row"><span class="dr-label">Awareness stage</span><span class="dr-value">Stage 3</span></div>
+          </div>
+          <div>
+            <div class="label">Primary instincts</div>
+            <div class="tag-list">
+              <span class="tag on">Safety / risk removal</span>
+              <span class="tag on">Social approval (internal)</span>
+              <span class="tag on">Profit / value</span>
+            </div>
+            <div style="margin-top:14px"><div class="label">Winning message</div>
+            <div class="info-box" style="margin-top:6px">"Premium leather gifts your team will actually keep. Custom branding, bulk pricing, on-time delivery."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PAIN POINTS ═══════════════ -->
+  <div id="panel-pain" class="panel">
+    <div class="subtabs">
+      <button class="subtab active" onclick="switchSub('pain','e',this)">The Exec</button>
+      <button class="subtab" onclick="switchSub('pain','g',this)">The Graduate</button>
+      <button class="subtab" onclick="switchSub('pain','gi',this)">Gift Buyer</button>
+      <button class="subtab" onclick="switchSub('pain','c',this)">Corporate</button>
+    </div>
+
+    <!-- Exec pain -->
+    <div id="pain-e" class="subpanel active">
+      <div class="g2">
+        <div class="card">
+          <div class="label">Pain points — deep cut</div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">01</span><span class="pain-title">The credibility gap</span></div><div class="pain-body">He's upgraded his phone, car, and wardrobe — but the wallet was overlooked. Every time he notices it, it feels like carrying a lie about how far he's come.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">02</span><span class="pain-title">Meeting-room exposure</span></div><div class="pain-body">Pulling out a worn wallet at a client dinner or signing ceremony. A flash of visibility he can't control — and he knows people notice details like this.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">03</span><span class="pain-title">Imported ≠ earned</span></div><div class="pain-body">He owns a Fossil or brought something back from abroad. It doesn't feel connected to who he is — it feels like a placeholder, not an intentional choice.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">04</span><span class="pain-title">The "too flashy" trap</span></div><div class="pain-body">Logo-heavy luxury brands feel performative. He wants understated quality that people who know leather will notice. Most local brands are either too cheap or too loud.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">05</span><span class="pain-title">"Nothing to show for it" regret</span></div><div class="pain-body">He spends on experiences and invisible things — but owns no physical markers of his progress. The wallet is a rare, daily, visible opportunity. He's overdue.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">06</span><span class="pain-title">Organisational chaos</span></div><div class="pain-body">Bulging with receipts, multiple cards, worn inner lining. He can't find the right card quickly. Functional pain amplifies the visual embarrassment.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">07</span><span class="pain-title">Online trust barrier</span></div><div class="pain-body">He's been burned before — something that looked premium arrived feeling like a market buy. He needs video, reviews, and unboxing quality proof before trusting a new BD brand.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">08</span><span class="pain-title">Men don't self-gift — waiting trap</span></div><div class="pain-body">Culturally, Bangladeshi men delay spending on themselves. He'll wait for an occasion or a nudge — or until embarrassment finally crosses a threshold he can't ignore.</div></div>
+        </div>
+        <div class="card">
+          <div class="label">Triggers — what makes him act</div>
+          <div class="trigger-row"><span class="trigger-icon">💼</span><div><div class="trigger-title">High-stakes situational moment</div><div class="trigger-desc">New client pitch, formal dinner, job interview. Live embarrassment triggers purchase within 72 hours.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">👁️</span><div><div class="trigger-title">Seeing a peer's quality item</div><div class="trigger-desc">A colleague's wallet catches his eye. Within 48 hours he's searching. #1 cold trigger for this segment.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🏆</span><div><div class="trigger-title">Life milestone — promotion or new role</div><div class="trigger-desc">"I deserve an upgrade." Peak self-gift intent in the first 2 weeks after a milestone.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🎬</span><div><div class="trigger-title">Scroll-stop leather quality Reel</div><div class="trigger-desc">Slow-motion close-up of full-grain texture. That 3-second pause is your entire window with cold traffic.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">✅</span><div><div class="trigger-title">Social proof from a respected peer</div><div class="trigger-desc">One credible review from someone his profession and income level bypasses all skepticism.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">💰</span><div><div class="trigger-title">Salary / bonus receipt — first week</div><div class="trigger-desc">Budget anxiety drops. Retargeting in days 1–5 after salary has 2–3× the conversion rate of mid-month.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🌙</span><div><div class="trigger-title">Eid — self-gift permission</div><div class="trigger-desc">Eid creates social permission to spend on oneself. Shortens his 5–14 day decision cycle to 1–3 days.</div></div></div>
+          <div class="divider"></div>
+          <div class="label">Copy angles</div>
+          <div class="copy-block"><div class="copy-label">Cold hook — problem aware</div><div class="copy-text">"সব কিছুতেই upgrade করেছ — phone, car, পোশাক। কিন্তু wallet-টা এখনও সেই পুরনোটাই।"</div></div>
+          <div class="copy-block"><div class="copy-label">Warm — identity stage</div><div class="copy-text">"A man who pays attention to the details carries a wallet that proves it."</div></div>
+          <div class="copy-block"><div class="copy-label">Milestone angle</div><div class="copy-text">"You've earned the upgrade. Stop carrying yesterday's wallet into tomorrow's meetings."</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graduate pain -->
+    <div id="pain-g" class="subpanel">
+      <div class="g2">
+        <div class="card">
+          <div class="label">Pain points — deep cut</div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">01</span><span class="pain-title">The imposter feeling</span></div><div class="pain-body">Surrounded by longer-tenured colleagues. A cheap wallet confirms every doubt about whether he belongs in the room yet.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">02</span><span class="pain-title">Budget guilt — the justification loop</span></div><div class="pain-body">He needs a story to give himself permission. "This will last 5 years" or "৳1 per day" is the rational hook he needs for an emotional purchase.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">03</span><span class="pain-title">"Everyone can tell it's cheap" fear</span></div><div class="pain-body">He's hypersensitive to perception. The fear that peers might notice is paralysing — even if they don't actually look.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">04</span><span class="pain-title">Peer comparison loop</span></div><div class="pain-body">Constantly measuring against friends. Not jealousy — ambition. An ongoing chronic trigger, not a one-time event.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">05</span><span class="pain-title">Can't find the right brand</span></div><div class="pain-body">Local brands feel cheap. Imported brands are too expensive. He needs something aspirational but reachable — exactly Vioxis's opening.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">06</span><span class="pain-title">The "not yet" waiting trap</span></div><div class="pain-body">He tells himself he'll buy something nice when he earns more. He needs reframing: the wallet doesn't reward where he is — it signals where he's going.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">07</span><span class="pain-title">Romantic / social attraction signal</span></div><div class="pain-body">He's aware that presentation affects how women and peers perceive him. Details matter more at 24 than at 40.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">08</span><span class="pain-title">Purchase regret anxiety</span></div><div class="pain-body">He fears ordering online and feeling let down. He needs unboxing videos, texture close-ups, people who look like him using it.</div></div>
+        </div>
+        <div class="card">
+          <div class="label">Triggers — what makes him act</div>
+          <div class="trigger-row"><span class="trigger-icon">🏢</span><div><div class="trigger-title">First day / first month at a new job</div><div class="trigger-desc">Peak identity-formation. He's curating every detail of his professional self — the highest-intent moment in his buying cycle.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">👥</span><div><div class="trigger-title">Friend or peer gets something nice</div><div class="trigger-desc">"Where did you get that?" triggers an immediate search. This is a purchase event — act within the same week.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">💰</span><div><div class="trigger-title">Salary day — days 1–5 of the month</div><div class="trigger-desc">Budget anxiety drops. 3–5 day window. Conversion rate 2–3× higher than mid-month.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">▶️</span><div><div class="trigger-title">EDC / men's style content on YouTube or TikTok</div><div class="trigger-desc">Product placement in "what's in my bag" content feels like a recommendation, not an ad.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🏷️</span><div><div class="trigger-title">A believable time-limited offer</div><div class="trigger-desc">"Eid special — ৳200 off this week only" with a countdown gives him the rational excuse his emotional mind already wants.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">❤️</span><div><div class="trigger-title">Wanting to impress — date, family event</div><div class="trigger-desc">Apparel is handled — accessory details are what's left to sort. This is a full-look completion trigger.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">⭐</span><div><div class="trigger-title">Influencer or peer review he trusts</div><div class="trigger-desc">One creator endorsement removes skepticism about quality and brand legitimacy in one move.</div></div></div>
+          <div class="divider"></div>
+          <div class="label">Copy angles</div>
+          <div class="copy-block"><div class="copy-label">Aspiration — identity hook</div><div class="copy-text">"প্রথম দিন থেকেই নিজেকে আলাদা করো। একটা wallet-ই পারে সেই কাজটা করতে।"</div></div>
+          <div class="copy-block"><div class="copy-label">Budget justification angle</div><div class="copy-text">"৳1,800-এ 5 বছরের wallet — প্রতিদিন মাত্র ১ টাকা। এটাকে কি দামী বলা যায়?"</div></div>
+          <div class="copy-block"><div class="copy-label">Peer signal</div><div class="copy-text">"Your colleagues notice more than you think. What does your wallet say about you?"</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gift Buyer pain -->
+    <div id="pain-gi" class="subpanel">
+      <div class="g2">
+        <div class="card">
+          <div class="label">Pain points — deep cut</div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">01</span><span class="pain-title">"What do I even get him?" paralysis</span></div><div class="pain-body">Clothes = sizing risk. Tech = too expensive. Perfume = generic. A premium leather wallet solves this — she just hasn't discovered that answer yet.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">02</span><span class="pain-title">Fear of quality failure — fake leather nightmare</span></div><div class="pain-body">She can't touch the product before buying. One bad BD e-commerce experience colours all future decisions. She needs photo-realistic shots and women's reviews.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">03</span><span class="pain-title">"He'll smile and never use it" fear</span></div><div class="pain-body">The worst outcome isn't a failed delivery — it's a gift that gets quietly shelved. The wallet's daily utility is a selling point she needs to hear.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">04</span><span class="pain-title">Packaging envy — the unboxing gap</span></div><div class="pain-body">She's seen beautiful unboxings online. She wants to create that experience for him. Premium packaging isn't optional for this persona.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">05</span><span class="pain-title">"Did I spend enough?" comparison</span></div><div class="pain-body">If it looks like a ৳500 buy she feels it undersells her care — even if it cost ৳2000. Perceived value must visually exceed price.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">06</span><span class="pain-title">Delivery timeline anxiety</span></div><div class="pain-body">She's buying for a specific date. A delivery guarantee with a confirmed date is not a nice-to-have — it's a decision requirement.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">07</span><span class="pain-title">Practical vs meaningful dilemma</span></div><div class="pain-body">She wants the gift to be both functional and emotionally meaningful. The intersection: something daily and not a novelty.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">08</span><span class="pain-title">No trusted source for men's gift ideas</span></div><div class="pain-body">She searches "gift for husband Eid Bangladesh" and gets generic listicles. Vioxis showing up with a gift-angle ad is the answer to her search.</div></div>
+        </div>
+        <div class="card">
+          <div class="label">Triggers — what makes her act</div>
+          <div class="trigger-row"><span class="trigger-icon">🌙</span><div><div class="trigger-title">Eid — 3–4 weeks before</div><div class="trigger-desc">The single biggest gifting window. Hit her with gift-angle creatives 4 weeks out. Add delivery-guarantee urgency in week 2.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🎂</span><div><div class="trigger-title">His birthday approaching</div><div class="trigger-desc">Facebook "upcoming birthday" targeting. She's in active gift-search mode for 7–10 days before his birthday.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">👁️</span><div><div class="trigger-title">Noticing his worn-out wallet</div><div class="trigger-desc">She sees it daily. The trigger is "he needs a new one." A retargeted ad within days is a perfect nudge.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🎁</span><div><div class="trigger-title">Gift unboxing content in her feed</div><div class="trigger-desc">She sees a video of beautifully packaged leather wallet and his reaction. She's buying that moment, not the wallet.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">💬</span><div><div class="trigger-title">Reviews from other women buyers</div><div class="trigger-desc">"আমার husband খুব খুশি হয়েছে।" One authentic comment from another woman converts her faster than any ad copy.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">❤️</span><div><div class="trigger-title">Anniversary — relationship milestone</div><div class="trigger-desc">An underserved gifting moment in BD. A wallet with name engraving is the exact answer she's looking for.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🛡️</span><div><div class="trigger-title">Visible return policy + delivery guarantee</div><div class="trigger-desc">"7-day return" and "guaranteed delivery before Eid" stated clearly dissolve her primary objections. Put them in the ad, not just on the website.</div></div></div>
+          <div class="divider"></div>
+          <div class="label">Copy angles</div>
+          <div class="copy-block"><div class="copy-label">Emotional hook</div><div class="copy-text">"সে প্রতিদিন এটা carry করবে — এবং প্রতিদিন তোমার কথা মনে পড়বে।"</div></div>
+          <div class="copy-block"><div class="copy-label">Problem-solve</div><div class="copy-text">"Tired of guessing what to get him? This is the gift he never buys himself — but always notices on other men."</div></div>
+          <div class="copy-block"><div class="copy-label">Trust + urgency</div><div class="copy-text">"Gift-ready packaging. 7-day return guarantee. Delivered before Eid — or your money back."</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Corporate pain -->
+    <div id="pain-c" class="subpanel">
+      <div class="g2">
+        <div class="card">
+          <div class="label">Pain points — deep cut</div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">01</span><span class="pain-title">Vendor trust at volume</span></div><div class="pain-body">A D2C brand selling 5 orders/day is not trusted to deliver 200 custom units in 10 days. He needs proof: case studies, reference companies, or a sample batch.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">02</span><span class="pain-title">Customisation complexity</span></div><div class="pain-body">Logo engraving, company name, individual personalisation per unit. A clear customisation guide with examples and turnaround times removes this blocker entirely.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-red">03</span><span class="pain-title">Timeline risk — event-bound purchase</span></div><div class="pain-body">Missing the delivery date for an Eid distribution is a complete and humiliating failure. He needs a delivery guarantee in writing — not a verbal assurance.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">04</span><span class="pain-title">The approval chain</span></div><div class="pain-body">He rarely has final authority. He needs a professional catalogue and price sheet to take upward. Vioxis needs a corporate PDF deck — most BD brands don't have one.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">05</span><span class="pain-title">"Last year we did better" pressure</span></div><div class="pain-body">Internal benchmark expectations. He's under personal pressure to match or exceed last year's gift. Premium leather with packaging lifts the perceived value ceiling each year.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-amber">06</span><span class="pain-title">Quality inconsistency at scale</span></div><div class="pain-body">"200 units but 30 looked different" is a nightmare. He fears batch inconsistency. QA at volume is a specific, named fear — address it directly in your corporate pitch.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">07</span><span class="pain-title">Paper trail and documentation</span></div><div class="pain-body">He needs a proper invoice with VAT breakdown for finance approval. Most small BD D2C brands can't produce compliant business documentation. Being the one that can is a silent deal-winner.</div></div>
+          <div class="pain-item"><div class="pain-head"><span class="badge b-gray">08</span><span class="pain-title">Employee underwhelm — "everyone gets the same thing"</span></div><div class="pain-body">He's heard the complaint before. Optional name engraving per recipient makes the gift feel individual — and reflects well on him for making the choice.</div></div>
+        </div>
+        <div class="card">
+          <div class="label">Triggers — what makes him act</div>
+          <div class="trigger-row"><span class="trigger-icon">📅</span><div><div class="trigger-title">Eid approach — 6–8 weeks out</div><div class="trigger-desc">His internal deadline is 3+ weeks before Eid. B2B outreach must start 8 weeks before. After week 6 he's already committed elsewhere.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🏢</span><div><div class="trigger-title">New employee onboarding batch</div><div class="trigger-desc">Companies with 20+ monthly hires often include a welcome gift. A recurring, non-seasonal revenue stream most brands haven't pitched.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🏆</span><div><div class="trigger-title">Year-end performance recognition</div><div class="trigger-desc">Q4 / Eid cycle triggers recognition gifting. Leather at ৳1500–3000/unit hits the "meaningful but not excessive" zone exactly.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">💬</span><div><div class="trigger-title">Peer company referral</div><div class="trigger-desc">BD's corporate network is tight — one happy B2B buyer talks to 3–5 peers. Formalise a referral incentive for corporate clients.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">📄</span><div><div class="trigger-title">Receiving a clean corporate catalogue</div><div class="trigger-desc">A professional PDF via WhatsApp with specs, customisation options, and pricing tiers makes him 4× more likely to respond.</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">📦</span><div><div class="trigger-title">Receiving a physical sample</div><div class="trigger-desc">The single highest-converting B2B action. He touches it, shows it internally, and the conversation shifts from "should we?" to "how many and when?"</div></div></div>
+          <div class="trigger-row"><span class="trigger-icon">🎖️</span><div><div class="trigger-title">Client gifting requirement</div><div class="trigger-desc">Some companies gift clients at Eid, year-end, or deal-closing. Premium leather positions Vioxis for: "Make your clients remember the gift, not just the deal."</div></div></div>
+          <div class="divider"></div>
+          <div class="label">Copy angles</div>
+          <div class="copy-block"><div class="copy-label">WhatsApp / email opener</div><div class="copy-text">"আপনার Eid gifting-এর জন্য premium leather wallet — custom logo সহ, bulk pricing, নিশ্চিত delivery। Sample পাঠাতে পারি?"</div></div>
+          <div class="copy-block"><div class="copy-label">B2B positioning</div><div class="copy-text">"Most corporate gifts get forgotten in a drawer. A quality leather wallet gets used every day — and carries your brand into every meeting your team walks into."</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DESIRE MAP ═══════════════ -->
+  <div id="panel-desire" class="panel">
+    <div class="subtabs">
+      <button class="subtab active" onclick="switchSub('dp','de',this)">The Exec</button>
+      <button class="subtab" onclick="switchSub('dp','dg',this)">The Graduate</button>
+      <button class="subtab" onclick="switchSub('dp','dgi',this)">Gift Buyer</button>
+      <button class="subtab" onclick="switchSub('dp','dc',this)">Corporate</button>
+      <button class="subtab" onclick="switchSub('dp','dm',this)">Schwartz matrix</button>
+    </div>
+
+    <div id="dp-de" class="subpanel active">
+      <div class="card">
+        <div class="desire-layer dl-surf"><div class="dl-label">Surface desire — what he says</div><div class="dl-text">"I want a good-quality leather wallet that looks professional."</div></div>
+        <div class="desire-layer dl-core"><div class="dl-label">Core desire — the real why</div><div class="dl-text">He wants to be perceived as a man of taste and earned success without saying a word. The wallet is a proxy for his identity — it signals: "I pay attention to quality. I'm the kind of man who doesn't settle."</div></div>
+        <div class="desire-layer dl-fear"><div class="dl-label">Deep fear — what keeps him up</div><div class="dl-text">Being caught with something cheap in a room full of people who notice details. That flash of visible embarrassment when he reaches for his wallet at a client dinner and something looks wrong.</div></div>
+        <div class="desire-layer dl-res"><div class="dl-label">Resolution — how Vioxis solves it</div><div class="dl-text">A wallet that handles itself in any room. Premium full-grain leather. Clean, understated design. Made in Bangladesh — a story worth telling. He carries it without ever thinking about it.</div></div>
+      </div>
+      <div class="card">
+        <div class="label">Desire-based ad structure (Schwartz flow)</div>
+        <div class="copy-block"><div class="copy-label">1 — Open on surface desire (they recognise themselves)</div><div class="copy-text">"সব কিছুতেই upgrade করেছ — phone, car, পোশাক। কিন্তু wallet-টা এখনও সেই পুরনোটাই।"</div></div>
+        <div class="copy-block"><div class="copy-label">2 — Deepen to core desire (they feel understood)</div><div class="copy-text">"একটা wallet শুধু টাকা রাখার জায়গা না। এটা বলে দেয় তুমি কে — meeting room-এ, dining table-এ।"</div></div>
+        <div class="copy-block"><div class="copy-label">3 — Touch the fear briefly (creates urgency)</div><div class="copy-text">"আর সেই মুহূর্তটা — যখন সবার সামনে wallet বের করতে হয় — সেটা দ্বিতীয়বার আসে না।"</div></div>
+        <div class="copy-block"><div class="copy-label">4 — Resolve with Vioxis</div><div class="copy-text">"Vioxis। Bangladesh-এর full-grain leather দিয়ে তৈরি। তোমার জন্যই।"</div></div>
+      </div>
+    </div>
+
+    <div id="dp-dg" class="subpanel">
+      <div class="card">
+        <div class="desire-layer dl-surf"><div class="dl-label">Surface desire</div><div class="dl-text">"I want a nice wallet that doesn't look cheap."</div></div>
+        <div class="desire-layer dl-core"><div class="dl-label">Core desire</div><div class="dl-text">He wants to be taken seriously — to close the gap between where he is and where he wants to be. A premium wallet tells the room: "I belong here. I'm going somewhere."</div></div>
+        <div class="desire-layer dl-fear"><div class="dl-label">Deep fear</div><div class="dl-text">Being exposed as "not yet." Someone clocking his cheap wallet before he's had a chance to speak. The fear that the wrong accessory confirms every doubt about whether he belongs.</div></div>
+        <div class="desire-layer dl-res"><div class="dl-label">Resolution</div><div class="dl-text">A wallet that punches above his income — signals ambition and taste without breaking the budget. His first real investment in the professional version of himself.</div></div>
+      </div>
+      <div class="card">
+        <div class="label">Desire-based ad structure</div>
+        <div class="copy-block"><div class="copy-label">1 — Surface (recognition)</div><div class="copy-text">"নতুন job, নতুন শুরু — সব কিছু ready। শুধু wallet-টা বাদে।"</div></div>
+        <div class="copy-block"><div class="copy-label">2 — Core (felt understanding)</div><div class="copy-text">"সত্যি কথা হলো, যে ছেলেটা details-এ attention দেয় — সে-ই এগিয়ে যায়।"</div></div>
+        <div class="copy-block"><div class="copy-label">3 — Fear (urgency)</div><div class="copy-text">"First impression একবারই হয়। আর সেটা সব কিছু মিলিয়ে তৈরি হয়।"</div></div>
+        <div class="copy-block"><div class="copy-label">4 — Resolve</div><div class="copy-text">"Vioxis — তোমার প্রথম premium wallet। কারণ শুরু থেকেই নিজেকে আলাদা করতে হয়।"</div></div>
+      </div>
+    </div>
+
+    <div id="dp-dgi" class="subpanel">
+      <div class="card">
+        <div class="desire-layer dl-surf"><div class="dl-label">Surface desire</div><div class="dl-text">"I want to find a nice gift for him — something he'll actually use."</div></div>
+        <div class="desire-layer dl-core"><div class="dl-label">Core desire</div><div class="dl-text">She wants to be seen as a thoughtful person who truly knows him. She's not buying a wallet — she's buying the moment he opens it and looks at her.</div></div>
+        <div class="desire-layer dl-fear"><div class="dl-label">Deep fear</div><div class="dl-text">He opens it, smiles politely, and never uses it. Or the quality isn't what the photos showed. The gift fails to say what she meant it to say.</div></div>
+        <div class="desire-layer dl-res"><div class="dl-label">Resolution</div><div class="dl-text">A wallet that arrives beautifully packaged, looks unmistakably premium, and she knows with certainty he'll use every single day — carrying her care into every room he walks into.</div></div>
+      </div>
+      <div class="card">
+        <div class="label">Desire-based ad structure</div>
+        <div class="copy-block"><div class="copy-label">1 — Surface (recognition)</div><div class="copy-text">"প্রতি Eid-এ একই প্রশ্ন — ওর জন্য কী কিনবো?"</div></div>
+        <div class="copy-block"><div class="copy-label">2 — Core (felt understanding)</div><div class="copy-text">"তুমি চাও এমন কিছু দিতে যেটা সে সত্যিই ব্যবহার করবে — আর যেটা দেখলেই তোমার কথা মনে পড়বে।"</div></div>
+        <div class="copy-block"><div class="copy-label">3 — Fear (resolve objection)</div><div class="copy-text">"Online-এ কিনলে quality নিয়ে ভয় থাকে — সেটা আমরা জানি।"</div></div>
+        <div class="copy-block"><div class="copy-label">4 — Resolve</div><div class="copy-text">"তাই Vioxis-এ আছে 7-দিনের return guarantee। সে প্রতিদিন এটা carry করবে — আর প্রতিদিন তোমার কথা মনে পড়বে।"</div></div>
+      </div>
+    </div>
+
+    <div id="dp-dc" class="subpanel">
+      <div class="card">
+        <div class="desire-layer dl-surf"><div class="dl-label">Surface desire</div><div class="dl-text">"I need good quality corporate gifts at a reasonable bulk price, delivered on time."</div></div>
+        <div class="desire-layer dl-core"><div class="dl-label">Core desire</div><div class="dl-text">He wants to be known internally as the person who made the right call. A gift that genuinely impresses the team or clients is a career win, not just a task completed.</div></div>
+        <div class="desire-layer dl-fear"><div class="dl-label">Deep fear</div><div class="dl-text">The gifts arrive and people are underwhelmed. Or late. Or damaged. Or 30 of the 200 units look different. He made the call — the embarrassment is his, personally.</div></div>
+        <div class="desire-layer dl-res"><div class="dl-label">Resolution</div><div class="dl-text">A vendor who operates like a professional — clear comms, QA at scale, custom branding done right, proper documentation, delivery before deadline. He becomes the hero of every gifting cycle.</div></div>
+      </div>
+      <div class="card">
+        <div class="label">Desire-based B2B copy structure</div>
+        <div class="copy-block"><div class="copy-label">WhatsApp opener</div><div class="copy-text">"আপনার company-র Eid gifting-এর জন্য premium leather wallet — custom branding, bulk pricing, delivery guarantee সহ। Sample পাঠাবো?"</div></div>
+        <div class="copy-block"><div class="copy-label">Credibility line</div><div class="copy-text">"আমরা [X] companies-কে এই বছর serve করেছি — সবার delivery time-এ হয়েছে।"</div></div>
+        <div class="copy-block"><div class="copy-label">Identity / outcome close</div><div class="copy-text">"Make your team feel valued — with a gift they'll carry into every meeting for the next 5 years."</div></div>
+      </div>
+    </div>
+
+    <div id="dp-dm" class="subpanel">
+      <div class="card">
+        <div class="label">Schwartz 9 instincts — intensity by persona</div>
+        <div class="scroll-x">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Instinct</th>
+                <th>Exec</th>
+                <th>Graduate</th>
+                <th>Gift buyer</th>
+                <th>Corporate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Status / superiority</td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-amber">Secondary</span></td></tr>
+              <tr><td>Social approval</td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-purple">Primary</span></td></tr>
+              <tr><td>Care for loved ones</td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-gray">Weak</span></td></tr>
+              <tr><td>Comfortable living</td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td></tr>
+              <tr><td>Safety / fear removal</td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-purple">Primary</span></td></tr>
+              <tr><td>Profit / value</td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-purple">Primary</span></td></tr>
+              <tr><td>Romantic bond</td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-amber">Secondary</span></td><td><span class="badge b-purple">Primary</span></td><td><span class="badge b-gray">Weak</span></td></tr>
+              <tr><td>Survival / health</td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td><td><span class="badge b-gray">Weak</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">Vioxis unique mechanism — own this before competitors do</div>
+        <div class="info-box">"Full-grain Bangladeshi cowhide — the same leather exported to Europe, now crafted for the Bangladeshi professional." Specific. Believable. Pride-inducing. No competitor can copy the origin story because it's tied to your actual supply chain.</div>
+        <div style="margin-top:14px"><div class="label">Universal desire layer copy framework</div>
+          <div class="copy-block"><div class="copy-label">Open — surface desire</div><div class="copy-text">"আপনি একটা ভালো wallet খুঁজছেন — এমন একটা, যেটা সত্যিই টেকে।"</div></div>
+          <div class="copy-block"><div class="copy-label">Deepen — core desire</div><div class="copy-text">"কিন্তু সত্যি কথা হলো, একটা wallet শুধু টাকা রাখার জিনিস না। এটা বলে দেয় আপনি কে।"</div></div>
+          <div class="copy-block"><div class="copy-label">Touch fear — urgency</div><div class="copy-text">"আর সেই মুহূর্তটা — meeting-এ wallet বের করার সময় — সেটা কিন্তু দ্বিতীয়বার আসে না।"</div></div>
+          <div class="copy-block"><div class="copy-label">Resolve — Vioxis</div><div class="copy-text">"Vioxis — Bangladesh-এর full-grain leather দিয়ে তৈরি। আপনার জন্যই।"</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TARGETING ═══════════════ -->
+  <div id="panel-targeting" class="panel">
+    <div class="g2">
+      <div class="card">
+        <div class="label">Meta — core interest targeting</div>
+        <div class="target-row"><span class="target-icon">🏷️</span><div><div class="target-title">Leather goods & accessories</div><div class="target-desc">Direct intent — highest purchase signal</div></div></div>
+        <div class="target-row"><span class="target-icon">👔</span><div><div class="target-title">Men's fashion & style</div><div class="target-desc">Lifestyle alignment for Exec + Graduate</div></div></div>
+        <div class="target-row"><span class="target-icon">🛒</span><div><div class="target-title">Online shopping behaviours (BD)</div><div class="target-desc">Purchase-ready signal — active buyers</div></div></div>
+        <div class="target-row"><span class="target-icon">💼</span><div><div class="target-title">Small business owners / entrepreneurs</div><div class="target-desc">High income, status-driven — Exec segment</div></div></div>
+        <div class="target-row"><span class="target-icon">✨</span><div><div class="target-title">Luxury brands (engaged users)</div><div class="target-desc">Aspiration signal — warm to premium</div></div></div>
+      </div>
+      <div class="card">
+        <div class="label">Meta — behavioural layers</div>
+        <div class="target-row"><span class="target-icon">📱</span><div><div class="target-title">iPhone users in Bangladesh</div><div class="target-desc">Strongest disposable income proxy in BD</div></div></div>
+        <div class="target-row"><span class="target-icon">💳</span><div><div class="target-title">Engaged shoppers — last 30 days</div><div class="target-desc">Active buying intent — highest ROAS segment</div></div></div>
+        <div class="target-row"><span class="target-icon">🎂</span><div><div class="target-title">Upcoming birthday within 60 days</div><div class="target-desc">Self-gifting moment — target both self-buyers and gift buyers simultaneously</div></div></div>
+        <div class="target-row"><span class="target-icon">🔄</span><div><div class="target-title">Retargeting — website visitors 7/14/30d</div><div class="target-desc">Warm audience — always your highest-ROAS campaign</div></div></div>
+        <div class="target-row"><span class="target-icon">👥</span><div><div class="target-title">Friends of recent buyers</div><div class="target-desc">Social proof halo — peer purchase signals intent</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Custom & lookalike audience stack</div>
+      <div class="target-row"><span class="target-icon">✅</span><div><div class="target-title">Past purchasers — 1% LAL (BD)</div><div class="target-desc">Best cold audience. Requires 500+ purchases in pixel. Priority 1 at scale.</div></div><span class="target-badge"><span class="badge b-green">Priority 1</span></span></div>
+      <div class="target-row"><span class="target-icon">⭐</span><div><div class="target-title">Top 25% value customers LAL</div><div class="target-desc">Mirrors your highest-AOV buyers. Use for premium SKUs — handbags, corporate gifts.</div></div><span class="target-badge"><span class="badge b-blue">Priority 2</span></span></div>
+      <div class="target-row"><span class="target-icon">🎬</span><div><div class="target-title">95% video viewers LAL</div><div class="target-desc">Intent signal — cheap warm seed audience. Start here if pixel is thin.</div></div><span class="target-badge"><span class="badge b-purple">Priority 3</span></span></div>
+      <div class="target-row"><span class="target-icon">🏢</span><div><div class="target-title">LinkedIn — HR managers, admin heads, CEOs (BD)</div><div class="target-desc">Corporate gift segment. Companies with 50+ employees. LinkedIn or Meta B2B layer.</div></div><span class="target-badge"><span class="badge b-amber">Corporate</span></span></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="label">Gifting audience — women targeting</div>
+        <div class="target-row"><span class="target-icon">❤️</span><div><div class="target-desc">Women 22–42, BD, in a relationship (Facebook)</div></div></div>
+        <div class="target-row"><span class="target-icon">🎁</span><div><div class="target-desc">Gift ideas + men's fashion interests</div></div></div>
+        <div class="target-row"><span class="target-icon">🌙</span><div><div class="target-desc">Eid / Ramadan seasonal event targeting</div></div></div>
+        <div class="target-row"><span class="target-icon">🛒</span><div><div class="target-desc">Engaged shoppers, 30-day active buyers</div></div></div>
+      </div>
+      <div class="card">
+        <div class="label">Exclude from cold campaigns</div>
+        <div class="exclude-row"><span class="exclude-icon">✕</span>Past purchasers (add to retention campaign instead)</div>
+        <div class="exclude-row"><span class="exclude-icon">✕</span>Household income bottom 25%</div>
+        <div class="exclude-row"><span class="exclude-icon">✕</span>Rural areas outside divisional cities</div>
+        <div class="exclude-row"><span class="exclude-icon">✕</span>Under 18</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ JOURNEY ═══════════════ -->
+  <div id="panel-journey" class="panel">
+    <div class="card">
+      <div class="label">Full purchase journey — men's wallet buyer</div>
+      <div style="padding-top:8px">
+        <div class="funnel-step">
+          <div class="funnel-dot-wrap"><div class="funnel-dot" style="background:#2563eb">1</div></div>
+          <div class="funnel-body">
+            <div class="funnel-title">Awareness — scroll stop</div>
+            <div class="funnel-desc">Sees a Reel on Facebook or TikTok. Close-up leather texture or satisfying product demo. Slows down because it looks premium. May not click yet — but the impression plants the seed.<br><br><span class="badge b-blue">What wins:</span> Visual quality of first 2 seconds. Show leather texture or a card-insert moment before anything else.</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot-wrap"><div class="funnel-dot" style="background:#6d28d9">2</div></div>
+          <div class="funnel-body">
+            <div class="funnel-title">Consideration — trust building</div>
+            <div class="funnel-desc">Visits page or website. Looks at product photos. Reads reviews. Checks if COD is available. This stage lasts 3–14 days for a ≥1000 BDT purchase.<br><br><span class="badge b-purple">What wins:</span> Reviews with photos, all-angle product shots, guarantee visible, COD stated upfront, WhatsApp response under 1 hour.</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot-wrap"><div class="funnel-dot" style="background:#059669">3</div></div>
+          <div class="funnel-body">
+            <div class="funnel-title">Intent — retarget window</div>
+            <div class="funnel-desc">Added to cart or visited product page. Left without buying. Your highest-ROAS retargeting window (7–14 days). One final nudge — social proof, scarcity, or a small incentive.<br><br><span class="badge b-green">What wins:</span> "2,000+ men already upgraded." Or exact product viewed + a time-limited offer. Keep retargeting frequency at 3–5× per week max.</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot-wrap"><div class="funnel-dot" style="background:#d97706">4</div></div>
+          <div class="funnel-body">
+            <div class="funnel-title">Purchase — conversion</div>
+            <div class="funnel-desc">Places COD order. Decision was emotional, justified rationally. Packaging photo, guarantee, and product description closed it. Delivery experience shapes whether they return and refer.<br><br><span class="badge b-amber">What wins:</span> Seamless COD checkout. Premium packaging. WhatsApp order confirmation within 30 mins. A handwritten brand card inside.</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot-wrap"><div class="funnel-dot" style="background:#dc2626">5</div></div>
+          <div class="funnel-body">
+            <div class="funnel-title">Post-purchase — LTV & referral</div>
+            <div class="funnel-desc">Most BD brands stop at delivery. This is where Vioxis builds a real moat. A repeat buyer costs near zero to acquire.<br><br><span class="badge b-red">What wins:</span> WhatsApp follow-up day 7. Ask for a review. Referral discount. Push complementary SKUs — belt, card holder, handbag. Build the buyer into an advocate.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="label">Time to purchase — by segment</div>
+        <div class="data-row"><span class="dr-label">Eid — urgency-driven</span><span class="dr-value">1–3 days</span></div>
+        <div class="data-row"><span class="dr-label">Gift buyer (woman for man)</span><span class="dr-value">2–5 days</span></div>
+        <div class="data-row"><span class="dr-label">Self-upgrade buyer</span><span class="dr-value">5–14 days</span></div>
+        <div class="data-row"><span class="dr-label">Corporate buyer</span><span class="dr-value">7–30 days</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Where they drop off — fix these now</div>
+        <div class="data-row"><span class="dr-label">COD not visible upfront</span><span class="badge b-red">Kill switch</span></div>
+        <div class="data-row"><span class="dr-label">WA/FB response over 2 hours</span><span class="badge b-red">Kill switch</span></div>
+        <div class="data-row"><span class="dr-label">Price with no context or story</span><span class="badge b-amber">Leakage</span></div>
+        <div class="data-row"><span class="dr-label">No reviews or UGC visible</span><span class="badge b-amber">Leakage</span></div>
+        <div class="data-row"><span class="dr-label">Poor product photography</span><span class="badge b-amber">Leakage</span></div>
+        <div class="data-row"><span class="dr-label">No return policy stated</span><span class="badge b-amber">Leakage</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-shell -->
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function switchSub(prefix, id, btn) {
+    const panel = btn.closest('.panel');
+    panel.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+    panel.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+    document.getElementById(prefix + '-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
